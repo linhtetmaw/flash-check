@@ -4,31 +4,29 @@
  * ========================================================================= */
 window.CONFIG = {
   /* ---- Minimum requirements ------------------------------------------------
-   * PLACEHOLDER VALUES — replace with the official PUBG MOBILE FLASH specs.
-   * A device passes when it meets every rule for its OS.
+   * Official rule: RAM 2GB and above. No OS version rule (minVersion 0 = not checked).
    * Any device can also force a result with `ok: true | false` in devices.js.
    */
   requirements: {
-    android: { label: "Android", minVersion: 9, minRam: 3 },
-    ios: { label: "iOS", minVersion: 15, minRam: 3 },
+    android: { label: "Android", minVersion: 0, minRam: 2 },
+    ios: { label: "iOS", minVersion: 0, minRam: 2 },
   },
 
-  /* Shown on the check screen and on "can play" results (not checked). */
-  storageNote: "ဖုန်း Storage အလွတ် 3 GB ခန့်ရှိဖို့လိုပါတယ်။",
+  /* Shown first on "can't play" results when RAM is too low. */
+  ramFailMessage: "RAM 2GB နှင့်အထက် အနည်းဆုံးလိုအပ်ပါတယ်",
 
-  /* ---- Performance badge on the sticker (first matching row wins) ---- */
-  performance: [
-    { minRam: 8, label: "90 FPS / Ultra" },
-    { minRam: 4, label: "60 FPS / Smooth" },
-    { minRam: 0, label: "30 FPS / Balanced" },
+  /* "Please note" box. The first line is also shown on the check screen. */
+  cautionTitle: "သတိပြုရန်",
+  cautions: [
+    "Storage Space အနေနဲ့ Android မှာ 0.96 GB နဲ့ iOS မှာ 1.75 GB အနည်းဆုံးရှိဖို့လိုအပ်ပါတယ်။",
+    "VPN ချိတ်ထားလျှင် ဖြုတ်ပြီးဆော့ပါ။",
   ],
 
-  /* ---- Download links (chosen by the visitor's OS) ---- */
-  downloadUrl: {
-    android: "https://play.google.com/store/apps/details?id=com.tencent.ig",
-    ios: "https://apps.apple.com/app/id1330123889",
-    default: "https://www.pubgmobile.com/",
-  },
+  /* Line shown above the download button. */
+  downloadHint: "အောက်ဖော်ပြပါ Link မှ Flash နောက်ဆုံးဗားရှင်းကို ဒေါင်းလုတ်ရယူပါ။",
+
+  /* ---- Download link ---- */
+  downloadUrl: "https://pubggo.go.link/SEAonline",
 
   /* ---- Link shared together with the result image ---- */
   shareUrl: "", // empty = current page URL
@@ -63,7 +61,7 @@ window.CONFIG = {
 
   /* ---- Result texts ---- */
   text: {
-    failBadge: "Not Supported",
+    resultTitle: "သင့်ဖုန်းနဲ့ PUBG Mobile Flash ဆော့နိုင်လား?",
     sharePass: "ငါ့ဖုန်းနဲ့ PUBG MOBILE FLASH ဆော့လို့ရတယ်! မင်းဖုန်းရော စစ်ကြည့်ပြီးပြီလား?",
     shareFail: "ငါ့ဖုန်းနဲ့ PUBG MOBILE FLASH မဆော့နိုင်သေးဘူး 😭 မင်းဖုန်းရော စစ်ကြည့်ပါဦး!",
   },

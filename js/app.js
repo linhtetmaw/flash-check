@@ -50,9 +50,18 @@
   }
 
   /* ---------------- static bits ---------------- */
-  const dl = isIOS() ? C.downloadUrl.ios : isAndroid() ? C.downloadUrl.android : C.downloadUrl.default;
-  document.querySelectorAll(".download-link").forEach((a) => (a.href = dl));
-  $("#storage-note").textContent = C.storageNote;
+  document.querySelectorAll(".download-link").forEach((a) => (a.href = C.downloadUrl));
+  $("#storage-note").textContent = C.cautions[0];
+  $("#download-hint").textContent = C.downloadHint;
+  // Title: Burmese in the title font, English words in the Latin font.
+  const titleParts = (t) => t.split(/([A-Za-z0-9][A-Za-z0-9 ]*[A-Za-z0-9]|[A-Za-z0-9])/).filter(Boolean)
+    .map((s) => ({ text: s, en: /^[A-Za-z0-9]/.test(s) }));
+  titleParts(C.text.resultTitle).forEach((p) => {
+    const el = document.createElement("span");
+    if (p.en) el.className = "en";
+    el.textContent = p.text;
+    $("#result-title").appendChild(el);
+  });
 
   /* ---------------- brand → model → RAM ---------------- */
   Object.keys(D).forEach((b) => brandSel.add(new Option(b, b)));
@@ -230,7 +239,7 @@
     const req = C.requirements[device.os];
     const reasons = [];
     if (device.ver < req.minVersion) reasons.push(`${req.label} ${fmt(device.ver)} — ${req.label} ${fmt(req.minVersion)} နှင့်အထက် လိုအပ်ပါတယ်`);
-    if (ram < req.minRam) reasons.push(`RAM ${fmt(ram)}GB — RAM ${fmt(req.minRam)}GB နှင့်အထက် လိုအပ်ပါတယ်`);
+    if (ram < req.minRam) reasons.unshift(C.ramFailMessage);
     return { ok: reasons.length === 0, reasons };
   }
 
@@ -244,10 +253,11 @@
     const k = ok ? "pass" : "fail";
     const lead = brand.split(" ")[0].toLowerCase();
     current = {
-      name: device.model.toLowerCase().startsWith(lead) ? device.model : `${brand} ${device.model}`,
+      name: device.model.toLowerCase().startsWith(lead)
+        ? device.model
+        : `${brand.split(" ").filter((w) => !device.model.toLowerCase().startsWith(w.toLowerCase())).join(" ")} ${device.model}`,
       ram, ok, reasons,
-      notes: ok ? [C.storageNote] : [],
-      perf: ok ? C.performance.find((p) => ram >= p.minRam).label : C.text.failBadge,
+      notes: ok ? C.cautions : [],
       sticker: pick("s" + k, C.stickers[k]),
       caption: pick("c" + k, C.captions[k]) || "",
     };
@@ -266,15 +276,13 @@
   });
 
   function renderResult() {
-    const { name, ram, ok, reasons, notes, perf, sticker, caption } = current;
+    const { name, ram, ok, reasons, notes, sticker, caption } = current;
     result.classList.toggle("pass", ok);
     result.classList.toggle("fail", !ok);
     document.body.dataset.result = ok ? "pass" : "fail";
 
     $("#sticker-img").src = sticker;
     $("#sticker-caption").textContent = caption;
-    $("#perf-line1").textContent = perf;
-    $("#perf-line2").textContent = ok ? "OK" : "✕";
     const card = $(".sticker-card");
     card.classList.remove("pop");
     void card.offsetWidth;
@@ -293,12 +301,19 @@
       li.textContent = t;
       ul.appendChild(li);
     });
-    notes.forEach((t) => {
+    if (notes.length) {
       const li = document.createElement("li");
-      li.className = "info";
-      li.textContent = t;
+      li.className = "info caution";
+      const h = document.createElement("b");
+      h.textContent = C.cautionTitle;
+      li.appendChild(h);
+      notes.forEach((t) => {
+        const p = document.createElement("span");
+        p.textContent = t;
+        li.appendChild(p);
+      });
       ul.appendChild(li);
-    });
+    }
 
     showScreen("screen-result");
     // Pre-render the share image so Share/Save respond instantly
@@ -356,11 +371,16 @@
   }
 
   async function buildCard() {
-    const { name, ok, perf, sticker, caption, reasons } = current;
-    const MY = '"Noto Sans Myanmar", "Myanmar Text", "Pyidaungsu", sans-serif';
+    const { name, ok, sticker, caption, reasons } = current;
+    const MY = '"Z06 Walone", "Noto Sans Myanmar", "Myanmar Text", "Pyidaungsu", sans-serif';
+    const TITLE = '"Z08 Strong", "Z06 Walone", "Noto Sans Myanmar", sans-serif';
     const EN = '"Roboto Condensed", "Arial Narrow", sans-serif';
     try {
-      await Promise.all([document.fonts.load(`900 40px "Noto Sans Myanmar"`), document.fonts.load(`800 40px "Roboto Condensed"`)]);
+      await Promise.all([
+        document.fonts.load(`700 40px "Z06 Walone"`, "မြန်မာ"),
+        document.fonts.load(`700 40px "Z08 Strong"`, "မြန်မာ"),
+        document.fonts.load(`800 40px "Roboto Condensed"`),
+      ]);
     } catch (_) {}
 
     const W = 1080, H = 1350;
@@ -385,14 +405,24 @@
     // title with brackets
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
-    ctx.font = `800 64px ${EN}`;
-    const title = "COMPATIBILITY CHECK";
-    const tw = ctx.measureText(title).width;
+    const parts = titleParts(C.text.resultTitle).map((p) => {
+      const font = p.en ? `700 46px ${EN}` : `700 66px ${TITLE}`;
+      ctx.font = font;
+      return { text: p.text, font, w: ctx.measureText(p.text).width };
+    });
+    const tw = parts.reduce((a, p) => a + p.w, 0);
     const tg = ctx.createLinearGradient(0, 50, 0, 120);
     tg.addColorStop(0, "#ffffff");
     tg.addColorStop(1, "#c9d0d9");
     ctx.fillStyle = tg;
-    ctx.fillText(title, W / 2, 118);
+    ctx.textAlign = "left";
+    let tx = W / 2 - tw / 2;
+    parts.forEach((p) => {
+      ctx.font = p.font;
+      ctx.fillText(p.text, tx, 110);
+      tx += p.w;
+    });
+    ctx.textAlign = "center";
     ctx.strokeStyle = "#1aa3ff";
     ctx.lineWidth = 6;
     const bx1 = W / 2 - tw / 2 - 30, bx2 = W / 2 + tw / 2 + 30, by1 = 56, by2 = 132;
@@ -424,30 +454,6 @@
     }
     ctx.restore();
 
-    // performance badge
-    ctx.font = `700 34px ${EN}`;
-    const pw = Math.max(ctx.measureText(perf).width, 80) + 44;
-    const px = sx + ss - pw - 26, py = sy + ss * 0.27;
-    const pg = ctx.createLinearGradient(0, py, 0, py + 120);
-    pg.addColorStop(0, ok ? "#2bb0ff" : "#ff6464");
-    pg.addColorStop(1, ok ? "#0f86e6" : "#d92c2c");
-    ctx.fillStyle = pg;
-    roundRect(ctx, px, py, pw, 116, 22);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(px + pw / 2 - 16, py + 114);
-    ctx.lineTo(px + pw / 2, py + 134);
-    ctx.lineTo(px + pw / 2 + 16, py + 114);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.55)";
-    ctx.lineWidth = 4;
-    roundRect(ctx, px, py, pw, 116, 22);
-    ctx.stroke();
-    ctx.fillStyle = "#fff";
-    ctx.fillText(perf, px + pw / 2, py + 46);
-    ctx.font = `800 54px ${EN}`;
-    ctx.fillText(ok ? "OK" : "✕", px + pw / 2, py + 102);
-
     // caption
     ctx.font = `900 50px ${MY}`;
     const capLines = caption ? wrap(ctx, caption, ss - 60) : [];
@@ -477,10 +483,6 @@
     ctx.fillStyle = "#29a3ff";
     ctx.font = `800 36px ${EN}`;
     ctx.fillText(C.hashtag, W / 2, H - 44);
-    ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(255,255,255,.5)";
-    ctx.font = `500 24px ${EN}`;
-    ctx.fillText("Fan-made", 24, H - 20);
 
     return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png"));
   }

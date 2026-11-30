@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Flash Device Check</title>
   <meta name="description" content="မိတ်ဆွေရဲ့ဖုန်းက PUBG MOBILE FLASH ဆော့လို့ရမရ အခုပဲစစ်ဆေးကြည့်လိုက်တော့နော်။" />
-  <meta name="theme-color" content="#4e5462" />
+  <meta name="theme-color" content="#48555e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Noto+Sans+Myanmar:wght@400;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=14" />
 </head>
 <body data-screen="check">
-  <!-- Background: buildings backdrop + character pose for each state -->
+  <!-- Background: full-height backdrop + character pose for each state -->
   <div class="scene" aria-hidden="true">
-    <img class="scene-bg" src="assets/scene-check.jpg" alt="" />
+    <img class="scene-bg" src="assets/bg.jpg" alt="" />
     <img class="char char-check" src="assets/char-check.webp" alt="" />
     <img class="char char-pass" src="assets/char-pass.webp" alt="" />
     <img class="char char-fail" src="assets/char-fail.webp" alt="" />
@@ -65,13 +65,12 @@
 
     <!-- ============ RESULT SCREEN ============ -->
     <section id="screen-result" class="screen" aria-live="polite">
-      <h2 class="bracket-title"><span>COMPATIBILITY CHECK</span></h2>
+      <h2 class="bracket-title"><span id="result-title"></span></h2>
 
       <div class="sticker-frame">
         <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
         <div class="sticker-card">
           <img id="sticker-img" alt="" />
-          <div class="perf-badge" id="perf-badge"><span id="perf-line1"></span><b id="perf-line2"></b></div>
           <p id="sticker-caption" class="sticker-caption"></p>
         </div>
       </div>
@@ -94,14 +93,13 @@
         <span>ပုံသိမ်းမည်</span>
       </button>
 
+      <p class="download-hint" id="download-hint"></p>
       <a class="btn btn-primary btn-download shine download-link" href="#" target="_blank" rel="noopener">
         <span>PUBGM FLASH ကို Download ဆွဲမည်</span>
         <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16" /></svg>
       </a>
     </section>
   </main>
-
-  <p class="fan-made">Fan-made</p>
 
   <!-- Model picker: slide-up panel with search -->
   <div class="sheet" id="model-sheet" hidden>
@@ -128,8 +126,8 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/config.js?v=7"></script>
-  <script src="js/devices.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/config.js?v=14"></script>
+  <script src="js/devices.js?v=14"></script>
+  <script src="js/app.js?v=14"></script>
 </body>
 </html>
