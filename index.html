@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Noto+Sans+Myanmar:wght@400;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=14" />
+  <link rel="stylesheet" href="css/style.css?v=17" />
 </head>
 <body data-screen="check">
   <!-- Background: full-height backdrop + character pose for each state -->
@@ -23,10 +23,10 @@
   <main>
     <!-- ============ CHECK SCREEN ============ -->
     <section id="screen-check" class="screen active">
-      <p class="eyebrow"><span class="eyebrow-bolt">⚡</span>DEVICE CHECK</p>
       <h1 class="title">
         သင့်ဖုန်းနဲ့ <span class="en">PUBG MOBILE</span><br /><span class="en">FLASH</span> <span class="nw">ဆော့လို့ရလား</span>
       </h1>
+      <p class="eyebrow"><span class="eyebrow-bolt">⚡</span>DEVICE CHECK</p>
       <p class="subtitle"><span class="nw">မိတ်ဆွေရဲ့ဖုန်းက PUBG MOBILE FLASH ဆော့လို့ရမရ</span><br /><span class="nw">အခုပဲစစ်ဆေးကြည့်လိုက်တော့နော်</span></p>
 
       <form id="check-form" class="form panel" novalidate autocomplete="off">
@@ -78,20 +78,20 @@
       <p class="device-line" id="device-line"></p>
       <ul class="reasons" id="reasons"></ul>
 
+      <button class="btn btn-primary btn-share shine" id="share-btn" type="button">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" /></svg>
+        <span>မျှဝေမည်</span>
+      </button>
       <div class="action-row">
+        <button class="btn btn-dark" id="save-btn" type="button">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" /></svg>
+          <span>ပုံသိမ်းမည်</span>
+        </button>
         <button class="btn btn-dark" id="retry-btn" type="button">
           <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4" /></svg>
           <span>ပြန်လည်စစ်ဆေးမယ်</span>
         </button>
-        <button class="btn btn-primary" id="share-btn" type="button">
-          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" /></svg>
-          <span>မျှဝေမည်</span>
-        </button>
       </div>
-      <button class="btn btn-save" id="save-btn" type="button">
-        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" /></svg>
-        <span>ပုံသိမ်းမည်</span>
-      </button>
 
       <p class="download-hint" id="download-hint"></p>
       <a class="btn btn-primary btn-download shine download-link" href="#" target="_blank" rel="noopener">
@@ -126,8 +126,8 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/config.js?v=14"></script>
-  <script src="js/devices.js?v=14"></script>
-  <script src="js/app.js?v=14"></script>
+  <script src="js/config.js?v=17"></script>
+  <script src="js/devices.js?v=17"></script>
+  <script src="js/app.js?v=17"></script>
 </body>
 </html>

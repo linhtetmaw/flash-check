@@ -62,7 +62,7 @@ window.CONFIG = {
   /* ---- Result texts ---- */
   text: {
     resultTitle: "သင့်ဖုန်းနဲ့ PUBG Mobile Flash ဆော့နိုင်လား?",
-    sharePass: "ငါ့ဖုန်းနဲ့ PUBG MOBILE FLASH ဆော့လို့ရတယ်! မင်းဖုန်းရော စစ်ကြည့်ပြီးပြီလား?",
+    sharePass: "ငါ့ဖုန်းနဲ့ PUBG MOBILE FLASH အေးဆေးဆော့လို့ရတယ်! မင်းဖုန်းရော စစ်ကြည့်ပြီးပြီလား?",
     shareFail: "ငါ့ဖုန်းနဲ့ PUBG MOBILE FLASH မဆော့နိုင်သေးဘူး 😭 မင်းဖုန်းရော စစ်ကြည့်ပါဦး!",
   },
 };
