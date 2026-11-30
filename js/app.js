@@ -5,12 +5,18 @@
   const $ = (s) => document.querySelector(s);
 
   const brandSel = $("#brand");
-  const modelSel = $("#model");
+  const modelBtn = $("#model-btn");
+  const modelLabel = $("#model-label");
+  const sheet = $("#model-sheet");
+  const searchInput = $("#model-search");
+  const modelList = $("#model-list");
+  const MODEL_PLACEHOLDER = modelLabel.textContent;
   const ramGroup = $("#ram-group");
   const ramOptions = $("#ram-options");
   const checkBtn = $("#check-btn");
   const result = $("#screen-result");
 
+  let modelIdx = null; // index into DEVICES[brand]
   let ramChoice = null; // selected RAM in GB
   let current = null; // last result
   let cardPromise = null; // pre-rendered share image (Promise<Blob|null>)
@@ -51,16 +57,143 @@
   /* ---------------- brand → model → RAM ---------------- */
   Object.keys(D).forEach((b) => brandSel.add(new Option(b, b)));
 
-  const currentDevice = () => (brandSel.value && modelSel.selectedIndex > 0 ? D[brandSel.value][Number(modelSel.value)] : null);
+  const currentDevice = () => (brandSel.value && modelIdx !== null ? D[brandSel.value][modelIdx] : null);
+
+  function setModel(i) {
+    modelIdx = i;
+    const d = currentDevice();
+    modelLabel.textContent = d ? d.model : MODEL_PLACEHOLDER;
+    modelBtn.classList.toggle("placeholder", !d);
+    renderRams();
+  }
 
   brandSel.addEventListener("change", () => {
-    modelSel.length = 1;
-    D[brandSel.value].forEach((d, i) => modelSel.add(new Option(d.model, String(i))));
-    modelSel.disabled = false;
-    modelSel.selectedIndex = 0;
-    renderRams();
+    modelBtn.disabled = false;
+    setModel(null);
+    openSheet(); // go straight to picking the model
   });
-  modelSel.addEventListener("change", renderRams);
+
+  /* ---------------- model picker (search sheet) ---------------- */
+  const norm = (t) => t.toLowerCase().replace(/[^a-z0-9+]/g, "");
+
+  // "a15", "s24 ultra", "note 9" all work; a match must start at a word or at a
+  // letter/number boundary, so "a5" finds Galaxy A5x but not "Ultra 5G".
+  const isDigit = (c) => c >= "0" && c <= "9";
+  function indexName(model) {
+    let key = "";
+    const starts = new Set();
+    model.toLowerCase().split(/\s+/).forEach((tok) => {
+      const t = norm(tok);
+      if (!t) return;
+      starts.add(key.length);
+      key += t;
+    });
+    return { key, starts };
+  }
+  function matches(word, { key, starts }) {
+    for (let i = key.indexOf(word); i >= 0; i = key.indexOf(word, i + 1)) {
+      if (starts.has(i) || isDigit(key[i - 1]) !== isDigit(word[0])) return true;
+    }
+    return false;
+  }
+
+  function renderModelList() {
+    const raw = searchInput.value.trim();
+    const words = raw.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+    const brand = brandSel.value;
+    const list = D[brand];
+    const hits = list.map((d, i) => ({ d, i })).filter(({ d }) => {
+      const idx = indexName(d.model);
+      return words.every((w) => matches(w, idx));
+    });
+
+    $("#search-clear").hidden = !raw;
+    $("#sheet-count").textContent = raw ? `${hits.length} / ${list.length}` : `${list.length} models`;
+    modelList.innerHTML = "";
+
+    if (!hits.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "ဒီအမည်နဲ့ မော်ဒယ် မတွေ့ပါ။ စာလုံးပေါင်း ပြန်စစ်ကြည့်ပါ။";
+      modelList.appendChild(li);
+      return;
+    }
+    let lastGroup;
+    hits.forEach(({ d, i }) => {
+      if (d.group && d.group !== lastGroup) {
+        lastGroup = d.group;
+        const g = document.createElement("li");
+        g.className = "group";
+        g.setAttribute("role", "presentation");
+        g.textContent = d.group;
+        modelList.appendChild(g);
+      }
+      const li = document.createElement("li");
+      li.setAttribute("role", "presentation");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "model-opt";
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(i === modelIdx));
+      const name = document.createElement("span");
+      // highlight the typed text when it appears as-is in the name
+      const at = raw ? d.model.toLowerCase().indexOf(raw.toLowerCase()) : -1;
+      if (at >= 0) {
+        const mark = document.createElement("mark");
+        mark.textContent = d.model.slice(at, at + raw.length);
+        name.append(d.model.slice(0, at), mark, d.model.slice(at + raw.length));
+      } else name.textContent = d.model;
+      const ram = document.createElement("small");
+      ram.textContent = d.rams.map(fmt).join(" / ") + " GB";
+      btn.append(name, ram);
+      btn.addEventListener("click", () => {
+        setModel(i);
+        closeSheet();
+      });
+      li.appendChild(btn);
+      modelList.appendChild(li);
+    });
+  }
+
+  function openSheet() {
+    if (!brandSel.value) return;
+    $("#sheet-title").textContent = brandSel.value;
+    searchInput.value = "";
+    renderModelList();
+    sheet.hidden = false;
+    document.body.classList.add("sheet-open");
+    modelList.scrollTop = 0;
+    const sel = modelList.querySelector('[aria-selected="true"]');
+    if (sel) sel.scrollIntoView({ block: "center" });
+    // Only auto-focus where it won't pop a keyboard over the list
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) searchInput.focus();
+  }
+  function closeSheet() {
+    if (sheet.hidden) return;
+    sheet.hidden = true;
+    document.body.classList.remove("sheet-open");
+    modelBtn.focus({ preventScroll: true });
+  }
+
+  modelBtn.addEventListener("click", openSheet);
+  $("#sheet-close").addEventListener("click", closeSheet);
+  sheet.addEventListener("click", (e) => e.target === sheet && closeSheet());
+  document.addEventListener("keydown", (e) => e.key === "Escape" && closeSheet());
+  searchInput.addEventListener("input", () => {
+    renderModelList();
+    modelList.scrollTop = 0;
+  });
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const first = modelList.querySelector(".model-opt");
+    if (first) first.click();
+  });
+  $("#search-clear").addEventListener("click", () => {
+    searchInput.value = "";
+    renderModelList();
+    searchInput.focus();
+  });
 
   function renderRams() {
     const device = currentDevice();
@@ -116,7 +249,7 @@
       notes: ok ? [C.storageNote] : [],
       perf: ok ? C.performance.find((p) => ram >= p.minRam).label : C.text.failBadge,
       sticker: pick("s" + k, C.stickers[k]),
-      caption: pick("c" + k, C.captions[k]),
+      caption: pick("c" + k, C.captions[k]) || "",
     };
 
     const loading = $("#loading");
@@ -178,9 +311,8 @@
 
   $("#retry-btn").addEventListener("click", () => {
     brandSel.selectedIndex = 0;
-    modelSel.length = 1;
-    modelSel.disabled = true;
-    renderRams();
+    modelBtn.disabled = true;
+    setModel(null);
     showScreen("screen-check");
   });
 
@@ -295,7 +427,7 @@
     // performance badge
     ctx.font = `700 34px ${EN}`;
     const pw = Math.max(ctx.measureText(perf).width, 80) + 44;
-    const px = sx + ss - pw - 26, py = sy + ss * 0.42;
+    const px = sx + ss - pw - 26, py = sy + ss * 0.27;
     const pg = ctx.createLinearGradient(0, py, 0, py + 120);
     pg.addColorStop(0, ok ? "#2bb0ff" : "#ff6464");
     pg.addColorStop(1, ok ? "#0f86e6" : "#d92c2c");
@@ -318,7 +450,7 @@
 
     // caption
     ctx.font = `900 50px ${MY}`;
-    const capLines = wrap(ctx, caption, ss - 60);
+    const capLines = caption ? wrap(ctx, caption, ss - 60) : [];
     const lh = 92;
     let cy = sy + ss - 50 - (capLines.length - 1) * lh;
     ctx.lineJoin = "round";

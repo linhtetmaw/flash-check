@@ -36,35 +36,30 @@ window.CONFIG = {
   hashtag: "#PUBGMOBILEFLASH",
 
   /* ---- Stickers: one is picked at random for each result ----
-   * Drop your own PNG/JPG/GIF/WebP files into assets/stickers/ and list them here.
+   * Square images (1080x1080 works well) in assets/stickers/. Add or remove lines freely.
    * Keep them on the same site (not another domain) so "Save image" works.
    */
   stickers: {
     pass: [
-      "assets/stickers/pass-1.svg",
-      "assets/stickers/pass-2.svg",
-      "assets/stickers/pass-3.svg",
+      "assets/stickers/pass-1.jpg",
+      "assets/stickers/pass-2.jpg",
+      "assets/stickers/pass-3.jpg",
+      "assets/stickers/pass-4.jpg",
+      "assets/stickers/pass-5.jpg",
     ],
     fail: [
-      "assets/stickers/fail-1.svg",
-      "assets/stickers/fail-2.svg",
-      "assets/stickers/fail-3.svg",
+      "assets/stickers/fail-1.jpg",
+      "assets/stickers/fail-2.jpg",
+      "assets/stickers/fail-3.jpg",
+      "assets/stickers/fail-4.jpg",
     ],
   },
 
-  /* ---- Captions shown on top of the sticker (random) ---- */
-  captions: {
-    pass: [
-      "လူကြီးမင်းရဲ့ဖုန်းက\nလုံးဝဆော့လို့အဆင်ပြေပါတယ်ဗျ\nFlash ထဲလာခဲ့ဖို့ Ready ပဲလား?",
-      "မိတ်ဆွေရဲ့ဖုန်းနဲ့ဆို\nအေးအေးဆေးဆေး\nဆော့နိုင်ပါတယ်ခင်ဗျာ :)",
-      "Winner Winner\nChicken Dinner\nအတွက် အသင့်ပါပဲ!",
-    ],
-    fail: [
-      "မိတ်ဆွေရဲ့ဖုန်းက\nဆော့လို့မရတာကြောင့်\nစိတ်မကောင်းပါဘူးခင်ဗျာ",
-      "ဖုန်းလေးကို\nအနားပေးပြီး\nဖုန်းအသစ်လဲကြမလား?",
-      "ဒီတစ်ခါတော့\nကံမကောင်းသေးဘူး\nခင်ဗျာ...",
-    ],
-  },
+  /* ---- Extra caption drawn on top of the sticker (random) ----
+   * Left empty because the current stickers already have their text drawn in.
+   * Add lines here (use \n for line breaks) only for stickers without text.
+   */
+  captions: { pass: [], fail: [] },
 
   /* ---- Result texts ---- */
   text: {

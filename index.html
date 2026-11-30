@@ -9,14 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Noto+Sans+Myanmar:wght@400;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
 </head>
 <body data-screen="check">
-  <!-- Background scene with character (cropped from the reference screens).
-       Replace assets/scene-check.jpg / scene-result.jpg with high-res art when available. -->
+  <!-- Background: buildings backdrop + character pose for each state -->
   <div class="scene" aria-hidden="true">
-    <img class="scene-img scene-check" src="assets/scene-check.jpg" alt="" />
-    <img class="scene-img scene-result" src="assets/scene-result.jpg" alt="" />
+    <img class="scene-bg" src="assets/scene-check.jpg" alt="" />
+    <img class="char char-check" src="assets/char-check.webp" alt="" />
+    <img class="char char-pass" src="assets/char-pass.webp" alt="" />
+    <img class="char char-fail" src="assets/char-fail.webp" alt="" />
   </div>
 
   <main>
@@ -38,12 +39,12 @@
           </select>
         </label>
 
-        <label class="select-field">
+        <div class="select-field">
           <span class="step">2</span>
-          <select id="model" aria-label="ဖုန်းမော်ဒယ်" disabled>
-            <option value="" disabled selected hidden>ဖုန်းမော်ဒယ်ကို ရွေးချယ်ပါ</option>
-          </select>
-        </label>
+          <button type="button" id="model-btn" class="picker-btn placeholder" aria-haspopup="dialog" disabled>
+            <span id="model-label">ဖုန်းမော်ဒယ်ကို ရွေးချယ်ပါ</span>
+          </button>
+        </div>
 
         <fieldset class="ram-group" id="ram-group" hidden>
           <legend><span class="step">3</span>ဖုန်းရဲ့ RAM ကို ရွေးချယ်ပါ</legend>
@@ -102,6 +103,24 @@
 
   <p class="fan-made">Fan-made</p>
 
+  <!-- Model picker: slide-up panel with search -->
+  <div class="sheet" id="model-sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-head">
+        <h3 id="sheet-title"></h3>
+        <button type="button" class="sheet-close" id="sheet-close" aria-label="ပိတ်မည်">×</button>
+      </div>
+      <div class="sheet-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
+        <input id="model-search" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="မော်ဒယ်အမည် ရိုက်ရှာပါ (ဥပမာ a15)" aria-label="မော်ဒယ် ရှာရန်" />
+        <button type="button" class="search-clear" id="search-clear" aria-label="ရှင်းမည်" hidden>×</button>
+      </div>
+      <p class="sheet-count" id="sheet-count"></p>
+      <ul class="model-list" id="model-list" role="listbox" aria-labelledby="sheet-title"></ul>
+    </div>
+  </div>
+
   <div class="loading" id="loading" hidden>
     <div class="spinner"><span>⚡</span></div>
     <p>စစ်ဆေးနေပါတယ်...</p>
@@ -109,8 +128,8 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/config.js?v=4"></script>
-  <script src="js/devices.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/config.js?v=7"></script>
+  <script src="js/devices.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>
