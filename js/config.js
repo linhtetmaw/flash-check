@@ -13,8 +13,9 @@ window.CONFIG = {
   },
 
   /* ---- "Can't find your model?" box ---------------------------------------
-   * Shown in the model picker when a search finds nothing. What players type
-   * is sent to a Google Form, which saves it to the phone-list spreadsheet.
+   * Shown under the brand list in the brand picker. The player types the brand and
+   * model, picks RAM and gets the result at once; the model and RAM are also
+   * sent to a Google Form, which saves them to the phone-list spreadsheet.
    *   action     = the form's address ending in /formResponse
    *   brandField = the brand question's id,  e.g. "entry.123456789"
    *                (leave empty if the form has one question for brand + model)
@@ -25,12 +26,22 @@ window.CONFIG = {
     action: "https://docs.google.com/forms/d/e/1FAIpQLSeRjoHnKXl3OUWoGRIJigi_9MCnL5q02aAucyNaIvuRNMPyUw/formResponse",
     brandField: "", // this form has one question, so brand and model go together in modelField
     modelField: "entry.2125254903",
-    title: "မတွေ့ဘူးလား? သင့်ဖုန်းမော်ဒယ်ကို ပေးပို့ပါ",
-    hint: "စာရင်းထဲ ထပ်ထည့်ပေးပါမယ်။",
-    placeholder: "ဥပမာ - Galaxy A15",
-    send: "ပို့မည်",
-    thanks: "ကျေးဇူးတင်ပါတယ်။ သင့်ဖုန်းမော်ဒယ်ကို လက်ခံရရှိပါပြီ။",
-    failed: "ပို့လို့မရသေးပါ။ အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ။",
+    ramField: "entry.777756392",
+    /* Labels must match the form's dropdown choices exactly. `ram` decides the result. */
+    ramOptions: [
+      { label: "1 GB နှင့်အထက်", ram: 1 },
+      { label: "2 GB နှင့်အထက်", ram: 2 },
+      { label: "3 GB နှင့်အထက်", ram: 3 },
+    ],
+    ramPlaceholder: "RAM ရွေးပါ",
+    /* Brand picker texts */
+    brandTitle: "ဖုန်းအမှတ်တံဆိပ်",
+    brandSearch: "ဘရမ်းအမည် ရိုက်ရှာပါ (ဥပမာ vivo)",
+    noBrand: "ဒီအမည်နဲ့ ဘရမ်း မတွေ့ပါ။",
+    title: "မတွေ့ဘူးလား? သင့်ဖုန်းဘရမ်းနှင့် မော်ဒယ်ကို ရိုက်ထည့်ပါ",
+    hint: "RAM ရွေးပြီး ချက်ချင်းစစ်ဆေးနိုင်ပါတယ်။ စာရင်းထဲလည်း ထပ်ထည့်ပေးပါမယ်။",
+    placeholder: "ဘရမ်းနှင့် မော်ဒယ် (ဥပမာ - Nokia G21)",
+    send: "စစ်ဆေးမည်",
   },
 
   /* Shown first on "can't play" results when RAM is too low. */
@@ -47,7 +58,7 @@ window.CONFIG = {
   downloadHint: "အောက်ဖော်ပြပါ Link မှ Flash နောက်ဆုံးဗားရှင်းကို ဒေါင်းလုတ်ရယူပါ။",
 
   /* ---- Download link ---- */
-  downloadUrl: "https://pubggo.go.link/SEAonline",
+  downloadUrl: "https://pubggo.go.link?adj_t=26nqp4wc_26ru8pvy&adj_campaign=AIsite",
 
   /* ---- Link shared together with the result image ---- */
   shareUrl: "", // empty = current page URL

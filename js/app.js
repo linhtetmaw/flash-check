@@ -5,17 +5,22 @@
   const $ = (s) => document.querySelector(s);
 
   const brandSel = $("#brand");
+  const brandBtn = $("#brand-btn");
+  const brandLabel = $("#brand-label");
+  const BRAND_PLACEHOLDER = brandLabel.textContent;
   const modelBtn = $("#model-btn");
   const modelLabel = $("#model-label");
   const sheet = $("#model-sheet");
   const searchInput = $("#model-search");
   const modelList = $("#model-list");
   const MODEL_PLACEHOLDER = modelLabel.textContent;
+  const MODEL_SEARCH = searchInput.placeholder;
   const ramGroup = $("#ram-group");
   const ramOptions = $("#ram-options");
   const checkBtn = $("#check-btn");
   const result = $("#screen-result");
 
+  let sheetMode = "model"; // what the picker panel is listing: "brand" or "model"
   let modelIdx = null; // index into DEVICES[brand]
   let ramChoice = null; // selected RAM in GB
   let current = null; // last result
@@ -76,11 +81,14 @@
     renderRams();
   }
 
-  brandSel.addEventListener("change", () => {
-    modelBtn.disabled = false;
+  function setBrand(b) {
+    brandSel.value = b || "";
+    if (!b) brandSel.selectedIndex = 0;
+    brandLabel.textContent = b || BRAND_PLACEHOLDER;
+    brandBtn.classList.toggle("placeholder", !b);
+    modelBtn.disabled = !b;
     setModel(null);
-    openSheet(); // go straight to picking the model
-  });
+  }
 
   /* ---------------- model picker (search sheet) ---------------- */
   const norm = (t) => t.toLowerCase().replace(/[^a-z0-9+]/g, "");
@@ -106,69 +114,111 @@
     return false;
   }
 
-  /* "Can't find your model?" box — sends the typed model to a Google Form
-     (CONFIG.requestForm), which saves it to the phone-list spreadsheet. */
+  /* "Can't find your model?" box — the player types the model and picks RAM,
+     gets the result straight away, and the request is saved to a Google Form
+     (CONFIG.requestForm) linked to the phone-list spreadsheet. */
   const requested = new Set();
-  const REQUEST_LIMIT = 3; // per visit
+  const REQUEST_LIMIT = 3; // saved requests per visit (the result still shows after that)
   function requestBox(brand, typed) {
     const F = C.requestForm;
     if (!F || !F.action || !F.modelField) return null;
-    const li = document.createElement("li");
-    li.className = "request";
-    const title = document.createElement("p");
-    title.className = "request-title";
-    title.textContent = F.title;
-    const hint = document.createElement("p");
-    hint.className = "request-hint";
-    hint.textContent = F.hint;
-    const row = document.createElement("div");
-    row.className = "request-row";
-    const input = document.createElement("input");
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    };
+    const li = el("li", "request");
+    const hint = el("p", "request-hint", F.hint);
+    const input = el("input");
     input.type = "text";
     input.maxLength = 60;
     input.value = typed.slice(0, 60);
     input.placeholder = F.placeholder;
     input.setAttribute("aria-label", F.title);
     input.autocomplete = "off";
-    const btn = document.createElement("button");
+    const select = el("select");
+    select.setAttribute("aria-label", F.ramPlaceholder);
+    select.append(new Option(F.ramPlaceholder, ""));
+    F.ramOptions.forEach((o, i) => select.append(new Option(o.label, String(i))));
+    const btn = el("button", "request-send", F.send);
     btn.type = "button";
-    btn.className = "request-send";
-    btn.textContent = F.send;
-    const done = (text) => {
-      li.innerHTML = "";
-      const p = document.createElement("p");
-      p.className = "request-done";
-      p.textContent = text;
-      li.appendChild(p);
-    };
+    const row = el("div", "request-row");
+    row.append(select, btn);
+
     const send = () => {
       const model = input.value.trim().replace(/\s+/g, " ");
       if (model.length < 2) return input.focus();
-      const key = (brand + "|" + model).toLowerCase();
-      if (requested.has(key) || requested.size >= REQUEST_LIMIT) return done(F.thanks);
-      requested.add(key);
-      const body = new URLSearchParams();
-      if (F.brandField) body.append(F.brandField, brand);
-      // one-question forms get "Brand Model" in a single answer (brand words already typed are not repeated)
-      const prefix = F.brandField ? [] : brand.split(" ").filter((w) => !model.toLowerCase().includes(w.toLowerCase()));
-      body.append(F.modelField, [...prefix, model].join(" "));
-      btn.disabled = true;
-      // Google Forms gives no readable reply to other sites, so this is fire-and-forget.
-      fetch(F.action, { method: "POST", mode: "no-cors", body }).then(
-        () => done(F.thanks),
-        () => { requested.delete(key); btn.disabled = false; hint.textContent = F.failed; }
-      );
+      const opt = F.ramOptions[select.value];
+      if (!opt) return select.focus();
+      // "Brand Model" in one answer; brand words the player already typed are not repeated
+      const prefix = brand.split(" ").filter((w) => !model.toLowerCase().includes(w.toLowerCase()));
+      const name = [...prefix, model].join(" ");
+
+      const key = name.toLowerCase();
+      if (!requested.has(key) && requested.size < REQUEST_LIMIT) {
+        requested.add(key);
+        const body = new URLSearchParams();
+        if (F.brandField) body.append(F.brandField, brand);
+        body.append(F.modelField, F.brandField ? model : name);
+        if (F.ramField) body.append(F.ramField, opt.label);
+        // Google Forms gives no readable reply to other sites, so this is fire-and-forget.
+        fetch(F.action, { method: "POST", mode: "no-cors", body, keepalive: true }).catch(() => requested.delete(key));
+      }
+
+      const ok = opt.ram >= C.requirements.android.minRam;
+      closeSheet();
+      showResult({ name, ram: opt.ram, ramText: opt.label, ok, reasons: ok ? [] : [C.ramFailMessage] });
     };
     btn.addEventListener("click", send);
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); send(); }
+      if (e.key === "Enter") { e.preventDefault(); select.value ? send() : select.focus(); }
     });
-    row.append(input, btn);
-    li.append(title, hint, row);
+    li.append(el("p", "request-title", F.title), hint, input, row);
     return li;
   }
 
+  function renderBrandList() {
+    const raw = searchInput.value.trim();
+    const q = norm(raw);
+    const brands = Object.keys(D);
+    const hits = brands.filter((b) => norm(b).includes(q));
+    $("#search-clear").hidden = !raw;
+    $("#sheet-count").textContent = raw ? `${hits.length} / ${brands.length}` : "";
+    modelList.innerHTML = "";
+    if (!hits.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = C.requestForm.noBrand;
+      modelList.appendChild(li);
+    }
+    hits.forEach((b) => {
+      const li = document.createElement("li");
+      li.setAttribute("role", "presentation");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "model-opt";
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(b === brandSel.value));
+      const name = document.createElement("span");
+      name.textContent = b;
+      const count = document.createElement("small");
+      count.textContent = `${D[b].length} models`;
+      btn.append(name, count);
+      btn.addEventListener("click", () => {
+        setBrand(b);
+        openSheet("model"); // go straight to picking the model
+      });
+      li.appendChild(btn);
+      modelList.appendChild(li);
+    });
+    // "Can't find your phone?" box: always under the brand list
+    const box = requestBox("", hits.length ? "" : raw);
+    if (box) modelList.appendChild(box);
+  }
+
   function renderModelList() {
+    if (sheetMode === "brand") return renderBrandList();
     const raw = searchInput.value.trim();
     const words = raw.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
     const brand = brandSel.value;
@@ -187,8 +237,6 @@
       li.className = "empty";
       li.textContent = "ဒီအမည်နဲ့ မော်ဒယ် မတွေ့ပါ။ စာလုံးပေါင်း ပြန်စစ်ကြည့်ပါ။";
       modelList.appendChild(li);
-      const box = requestBox(brand, raw);
-      if (box) modelList.appendChild(box);
       return;
     }
     let lastGroup;
@@ -228,9 +276,11 @@
     });
   }
 
-  function openSheet() {
-    if (!brandSel.value) return;
-    $("#sheet-title").textContent = brandSel.value;
+  function openSheet(mode) {
+    sheetMode = mode === "brand" ? "brand" : "model";
+    if (sheetMode === "model" && !brandSel.value) return;
+    $("#sheet-title").textContent = sheetMode === "brand" ? C.requestForm.brandTitle : brandSel.value;
+    searchInput.placeholder = sheetMode === "brand" ? C.requestForm.brandSearch : MODEL_SEARCH;
     searchInput.value = "";
     renderModelList();
     sheet.hidden = false;
@@ -245,10 +295,11 @@
     if (sheet.hidden) return;
     sheet.hidden = true;
     document.body.classList.remove("sheet-open");
-    modelBtn.focus({ preventScroll: true });
+    (sheetMode === "brand" ? brandBtn : modelBtn).focus({ preventScroll: true });
   }
 
-  modelBtn.addEventListener("click", openSheet);
+  brandBtn.addEventListener("click", () => openSheet("brand"));
+  modelBtn.addEventListener("click", () => openSheet("model"));
   $("#sheet-close").addEventListener("click", closeSheet);
   sheet.addEventListener("click", (e) => e.target === sheet && closeSheet());
   document.addEventListener("keydown", (e) => e.key === "Escape" && closeSheet());
@@ -314,13 +365,20 @@
     const device = currentDevice();
     const ram = ramChoice;
     const { ok, reasons } = evaluate(device, ram);
-    const k = ok ? "pass" : "fail";
     const lead = brand.split(" ")[0].toLowerCase();
-    current = {
+    showResult({
       name: device.model.toLowerCase().startsWith(lead)
         ? device.model
         : `${brand.split(" ").filter((w) => !device.model.toLowerCase().startsWith(w.toLowerCase())).join(" ")} ${device.model}`,
       ram, ok, reasons,
+    });
+  });
+
+  // Builds the result (sticker, notes) and shows it after the short loading screen.
+  function showResult({ name, ram, ramText, ok, reasons }) {
+    const k = ok ? "pass" : "fail";
+    current = {
+      name, ram, ramText, ok, reasons,
       notes: ok ? C.cautions : [],
       sticker: pick("s" + k, C.stickers[k]),
       caption: pick("c" + k, C.captions[k]) || "",
@@ -337,10 +395,10 @@
       loading.hidden = true;
       renderResult();
     });
-  });
+  }
 
   function renderResult() {
-    const { name, ram, ok, reasons, notes, sticker, caption } = current;
+    const { name, ram, ramText, ok, reasons, notes, sticker, caption } = current;
     result.classList.toggle("pass", ok);
     result.classList.toggle("fail", !ok);
     document.body.dataset.result = ok ? "pass" : "fail";
@@ -356,7 +414,7 @@
     dline.innerHTML = "";
     const b = document.createElement("b");
     b.textContent = name;
-    dline.append(b, ` · RAM ${fmt(ram)}GB`);
+    dline.append(b, ` · RAM ${ramText || fmt(ram) + "GB"}`);
 
     const ul = $("#reasons");
     ul.innerHTML = "";
@@ -389,9 +447,7 @@
   }
 
   $("#retry-btn").addEventListener("click", () => {
-    brandSel.selectedIndex = 0;
-    modelBtn.disabled = true;
-    setModel(null);
+    setBrand(null);
     showScreen("screen-check");
   });
 
