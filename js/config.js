@@ -12,6 +12,27 @@ window.CONFIG = {
     ios: { label: "iOS", minVersion: 0, minRam: 2 },
   },
 
+  /* ---- "Can't find your model?" box ---------------------------------------
+   * Shown in the model picker when a search finds nothing. What players type
+   * is sent to a Google Form, which saves it to the phone-list spreadsheet.
+   *   action     = the form's address ending in /formResponse
+   *   brandField = the brand question's id,  e.g. "entry.123456789"
+   *                (leave empty if the form has one question for brand + model)
+   *   modelField = the model question's id,  e.g. "entry.987654321"
+   * While `action` is empty the box stays hidden.
+   */
+  requestForm: {
+    action: "https://docs.google.com/forms/d/e/1FAIpQLSeRjoHnKXl3OUWoGRIJigi_9MCnL5q02aAucyNaIvuRNMPyUw/formResponse",
+    brandField: "", // this form has one question, so brand and model go together in modelField
+    modelField: "entry.2125254903",
+    title: "မတွေ့ဘူးလား? သင့်ဖုန်းမော်ဒယ်ကို ပေးပို့ပါ",
+    hint: "စာရင်းထဲ ထပ်ထည့်ပေးပါမယ်။",
+    placeholder: "ဥပမာ - Galaxy A15",
+    send: "ပို့မည်",
+    thanks: "ကျေးဇူးတင်ပါတယ်။ သင့်ဖုန်းမော်ဒယ်ကို လက်ခံရရှိပါပြီ။",
+    failed: "ပို့လို့မရသေးပါ။ အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ။",
+  },
+
   /* Shown first on "can't play" results when RAM is too low. */
   ramFailMessage: "RAM 2GB နှင့်အထက် အနည်းဆုံးလိုအပ်ပါတယ်",
 

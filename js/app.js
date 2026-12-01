@@ -106,6 +106,68 @@
     return false;
   }
 
+  /* "Can't find your model?" box — sends the typed model to a Google Form
+     (CONFIG.requestForm), which saves it to the phone-list spreadsheet. */
+  const requested = new Set();
+  const REQUEST_LIMIT = 3; // per visit
+  function requestBox(brand, typed) {
+    const F = C.requestForm;
+    if (!F || !F.action || !F.modelField) return null;
+    const li = document.createElement("li");
+    li.className = "request";
+    const title = document.createElement("p");
+    title.className = "request-title";
+    title.textContent = F.title;
+    const hint = document.createElement("p");
+    hint.className = "request-hint";
+    hint.textContent = F.hint;
+    const row = document.createElement("div");
+    row.className = "request-row";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 60;
+    input.value = typed.slice(0, 60);
+    input.placeholder = F.placeholder;
+    input.setAttribute("aria-label", F.title);
+    input.autocomplete = "off";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "request-send";
+    btn.textContent = F.send;
+    const done = (text) => {
+      li.innerHTML = "";
+      const p = document.createElement("p");
+      p.className = "request-done";
+      p.textContent = text;
+      li.appendChild(p);
+    };
+    const send = () => {
+      const model = input.value.trim().replace(/\s+/g, " ");
+      if (model.length < 2) return input.focus();
+      const key = (brand + "|" + model).toLowerCase();
+      if (requested.has(key) || requested.size >= REQUEST_LIMIT) return done(F.thanks);
+      requested.add(key);
+      const body = new URLSearchParams();
+      if (F.brandField) body.append(F.brandField, brand);
+      // one-question forms get "Brand Model" in a single answer (brand words already typed are not repeated)
+      const prefix = F.brandField ? [] : brand.split(" ").filter((w) => !model.toLowerCase().includes(w.toLowerCase()));
+      body.append(F.modelField, [...prefix, model].join(" "));
+      btn.disabled = true;
+      // Google Forms gives no readable reply to other sites, so this is fire-and-forget.
+      fetch(F.action, { method: "POST", mode: "no-cors", body }).then(
+        () => done(F.thanks),
+        () => { requested.delete(key); btn.disabled = false; hint.textContent = F.failed; }
+      );
+    };
+    btn.addEventListener("click", send);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); send(); }
+    });
+    row.append(input, btn);
+    li.append(title, hint, row);
+    return li;
+  }
+
   function renderModelList() {
     const raw = searchInput.value.trim();
     const words = raw.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
@@ -125,6 +187,8 @@
       li.className = "empty";
       li.textContent = "ဒီအမည်နဲ့ မော်ဒယ် မတွေ့ပါ။ စာလုံးပေါင်း ပြန်စစ်ကြည့်ပါ။";
       modelList.appendChild(li);
+      const box = requestBox(brand, raw);
+      if (box) modelList.appendChild(box);
       return;
     }
     let lastGroup;
