@@ -3,6 +3,14 @@
  *  Edit this file to change requirements, links, stickers and captions.
  * ========================================================================= */
 window.CONFIG = {
+  /* ---- Google Analytics ---------------------------------------------------
+   * Paste the GA4 Measurement ID here (looks like "G-XXXXXXXXXX").
+   * While it is empty, nothing is loaded and nothing is tracked.
+   * Events sent: select_brand, check_result, model_request, share, save_image,
+   * download_click (plus GA's automatic page views).
+   */
+  analyticsId: "G-76HP1DBBNW",
+
   /* ---- Minimum requirements ------------------------------------------------
    * Official rule: RAM 2GB and above. No OS version rule (minVersion 0 = not checked).
    * Any device can also force a result with `ok: true | false` in devices.js.

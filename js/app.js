@@ -4,6 +4,20 @@
   const D = window.DEVICES;
   const $ = (s) => document.querySelector(s);
 
+  /* ---------------- Google Analytics (GA4) ----------------
+     Off until CONFIG.analyticsId holds a Measurement ID ("G-XXXXXXXXXX"). */
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  if (C.analyticsId) {
+    const tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(C.analyticsId);
+    document.head.appendChild(tag);
+    gtag("js", new Date());
+    gtag("config", C.analyticsId);
+  }
+  const track = (name, params) => { if (C.analyticsId) gtag("event", name, params || {}); };
+
   const brandSel = $("#brand");
   const brandBtn = $("#brand-btn");
   const brandLabel = $("#brand-label");
@@ -55,7 +69,10 @@
   }
 
   /* ---------------- static bits ---------------- */
-  document.querySelectorAll(".download-link").forEach((a) => (a.href = C.downloadUrl));
+  document.querySelectorAll(".download-link").forEach((a) => {
+    a.href = C.downloadUrl;
+    a.addEventListener("click", () => track("download_click", { result: current && current.ok ? "compatible" : "not_compatible" }));
+  });
   $("#storage-note").textContent = C.cautions[0];
   $("#download-hint").textContent = C.downloadHint;
   // Title: Burmese in the title font, English words in the Latin font.
@@ -168,7 +185,8 @@
 
       const ok = opt.ram >= C.requirements.android.minRam;
       closeSheet();
-      showResult({ name, ram: opt.ram, ramText: opt.label, ok, reasons: ok ? [] : [C.ramFailMessage] });
+      track("model_request", { model_name: name, ram_gb: opt.ram });
+      showResult({ brand: "(typed)", source: "typed", name, ram: opt.ram, ramText: opt.label, ok, reasons: ok ? [] : [C.ramFailMessage] });
     };
     btn.addEventListener("click", send);
     input.addEventListener("keydown", (e) => {
@@ -207,6 +225,7 @@
       btn.append(name, count);
       btn.addEventListener("click", () => {
         setBrand(b);
+        track("select_brand", { brand: b });
         openSheet("model"); // go straight to picking the model
       });
       li.appendChild(btn);
@@ -367,6 +386,7 @@
     const { ok, reasons } = evaluate(device, ram);
     const lead = brand.split(" ")[0].toLowerCase();
     showResult({
+      brand, source: "listed",
       name: device.model.toLowerCase().startsWith(lead)
         ? device.model
         : `${brand.split(" ").filter((w) => !device.model.toLowerCase().startsWith(w.toLowerCase())).join(" ")} ${device.model}`,
@@ -375,8 +395,9 @@
   });
 
   // Builds the result (sticker, notes) and shows it after the short loading screen.
-  function showResult({ name, ram, ramText, ok, reasons }) {
+  function showResult({ brand, source, name, ram, ramText, ok, reasons }) {
     const k = ok ? "pass" : "fail";
+    track("check_result", { result: ok ? "compatible" : "not_compatible", brand, model_name: name, ram_gb: ram, source });
     current = {
       name, ram, ramText, ok, reasons,
       notes: ok ? C.cautions : [],
@@ -611,6 +632,7 @@
 
   /* ---------------- save ---------------- */
   $("#save-btn").addEventListener("click", async () => {
+    track("save_image", { result: current && current.ok ? "compatible" : "not_compatible" });
     if (!current) return;
     const blob = await cardPromise;
     if (!blob) return toast("ပုံ ဖန်တီးလို့ မရပါ။ ထပ်စမ်းကြည့်ပါ။");
@@ -627,6 +649,7 @@
 
   /* ---------------- share ---------------- */
   $("#share-btn").addEventListener("click", async () => {
+    track("share", { method: navigator.share ? "native" : "fallback", result: current && current.ok ? "compatible" : "not_compatible" });
     if (!current) return;
     const text = `${current.ok ? C.text.sharePass : C.text.shareFail} ${C.hashtag}`;
     const url = C.shareUrl || location.href.split("#")[0];
