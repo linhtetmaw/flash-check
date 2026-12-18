@@ -41,23 +41,31 @@ body {
 .scene-bg { /* full backdrop, anchored to the bottom; its flat top blends into the page colour */
   position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
   width: min(100%, 560px); height: auto;
+  /* the top of the picture melts away, so no edge shows where it starts */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 16%);
 }
 @media (min-width: 600px) {
-  .scene-bg {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  .scene-bg { /* also fade the left and right sides on wide screens */
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%), linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 16%), linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
   }
 }
 .char { /* one cut-out for every screen; its right edge sits on the edge of the page column */
-  position: absolute; bottom: 0; right: calc(50% - min(100vw, 560px) / 2);
+  position: absolute; bottom: calc(min(100vw, 560px) * .09 + env(safe-area-inset-bottom, 0px)); right: calc(50% - min(100vw, 560px) / 2);
   display: none; width: calc(min(100vw, 560px) * .56); height: auto;
+  /* raised off the bottom edge, so its cut-off lower edge fades out */
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
   filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .45));
   animation: char-in .6s cubic-bezier(.2, .9, .3, 1) both;
 }
 @media (min-width: 600px) {
   .char {
-    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
-    mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%), linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%), linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
   }
 }
 body[data-screen="check"] .char-check,
@@ -66,7 +74,7 @@ body[data-screen="result"][data-result="fail"] .char-fail { display: block; }
 .kv-text { /* banner lettering, left of the character */
   position: absolute; display: none; height: auto;
   left: calc(50% - min(100vw, 560px) / 2 + min(100vw, 560px) * .035);
-  bottom: calc(min(100vw, 560px) * .085); width: calc(min(100vw, 560px) * .43);
+  bottom: calc(min(100vw, 560px) * .185 + env(safe-area-inset-bottom, 0px)); width: calc(min(100vw, 560px) * .43);
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5));
   animation: char-in .6s cubic-bezier(.2, .9, .3, 1) both;
 }
@@ -76,7 +84,7 @@ body[data-screen="check"] .kv-text, body[data-screen="result"] .kv-text { displa
 main { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 16px; }
 
 .screen { display: none; position: relative; min-height: 100svh; padding: 22px 0 24px; }
-#screen-check { padding-bottom: calc(min(100vw, 560px) * .50); }
+#screen-check { padding-bottom: calc(min(100vw, 560px) * .59 + env(safe-area-inset-bottom, 0px)); }
 .screen.active { display: flex; flex-direction: column; animation: rise .4s ease both; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
@@ -299,7 +307,7 @@ body.sheet-open { overflow: hidden; }
 .btn-download {
   z-index: 2; margin-top: 0; height: 66px; font-size: 19px; font-family: var(--en), var(--my); font-weight: 500;
 }
-#screen-result { padding: 14px 0 calc(min(100vw, 560px) * .50); } /* room for the character and lettering */
+#screen-result { padding: 14px 0 calc(min(100vw, 560px) * .59 + env(safe-area-inset-bottom, 0px)); } /* room for the character and lettering */
 .fail .btn-download { display: none; }
 #screen-result .action-row { margin-bottom: 18px; }
 
